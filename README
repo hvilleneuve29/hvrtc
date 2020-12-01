@@ -1,0 +1,17 @@
+hvrtc
+
+hvrtc is a tool to configure/query RTC devices.
+
+For recent project news, see the NEWS file.
+
+Project website:
+
+  http://www.hugovil.com/hvrtc
+
+Installation:
+
+  For installation instructions, see the INSTALL file.
+
+Cross-compiling:
+
+  ./configure --host=arm-linux-gnueabi

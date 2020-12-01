@@ -1,0 +1,30 @@
+.TH HVRTC 1 "December 2020" "hvrtc" "User's Manual"
+
+.SH NAME
+hvrtc \- tool to configure/query RTC devices.
+
+.SH SYNOPSIS
+.B hvrtc
+[\fIOPTION\fR]... [\fIFILENAME\fR]
+
+.SH DESCRIPTION
+\fBhvrtc\fR is a ... [TODO].
+
+.SH "OPTIONS"
+
+.TP
+\fB\-h\fR
+display usage and exit
+.TP
+\fB\-version\fR
+output version information and exit
+
+.SH CREDITS
+\fBhvrtc\fR was originally written by Hugo Villeneuve <hugo@hugovil.com>, based on
+"Real Time Clock Driver Test/Example Program" by Paul Gortmaker.
+
+.SH COPYRIGHT
+\fBhvrtc\fR is free; anyone may redistribute it to anyone under the terms
+stated in the GNU General Public License. A copy of the license is included in
+the \fBhvrtc\fR distribution. You can also browse it online at
+.I http://www.gnu.org/copyleft/gpl.html
