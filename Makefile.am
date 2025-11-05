@@ -4,6 +4,9 @@ SUBDIRS = \
     src \
     doc
 
+## We want these in the dist tarball
+EXTRA_DIST = yocto
+
 ACLOCAL_AMFLAGS = -I m4
 
 LIBTOOL_MACROS = \
