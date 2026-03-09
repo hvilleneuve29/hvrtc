@@ -16,6 +16,7 @@
 #include <stdlib.h>
 #include <argp.h>
 #include <stdarg.h> /* va_start */
+#include <linux/rtc.h>
 
 #if STDC_HEADERS
 #  include <string.h>
@@ -48,11 +49,20 @@ static const char args_doc[] = "";
  */
 #define USAGE_KEY 0x123
 
+#define ARGP_BSM_STR							\
+	"    disabled RTC_BSM_DISABLED\n"				\
+	"    direct   RTC_BSM_DIRECT\n"					\
+	"    level    RTC_BSM_LEVEL\n"					\
+	"    standby  RTC_BSM_STANDBY"
+
 /* The options we understand. */
 static struct argp_option argp_options[] = {
-	{"bsm",   'b', "value", OPTION_ARG_OPTIONAL, "Get/Set  Backup Switch Mode (BSM)", 0},
-	{"dev",   'd', "path", 0, "RTC device path (optional)", 0},
+	{"bsm",   'b', "value",   OPTION_ARG_OPTIONAL, "Get/Set Backup Switch Mode (BSM):", 0},
+	{0,       0,   0,         0,                   ARGP_BSM_STR, 0},
+	{"clear", 'c', 0,         0, "Clear \"voltage low\" event", 0},
+	{"dev",   'd', "path",    0, "RTC device path (optional)", 0},
 	{"test",  't', 0,         0, "Test RTC", 0},
+	{"voltage-level", 'v', 0, 0, "Get battery backup voltage level", 0},
 	/*
 	 * Add -h manually; OPTION_HIDDEN prevents it from appearing twice in --help.
 	 * This must be listed after all other options, to prevent an empty line.
@@ -87,15 +97,19 @@ void log_fail(const char *format, ...)
 }
 
 static void
-decode_int(char *arg, struct argp_state *state, int *dest)
+decode_bsm(char *arg, struct argp_state *state)
 {
-        char *endptr;
-
-        *dest = strtol(arg, &endptr, 0);
-
-        if (*endptr != '\0') {
-		log_err("Invalid option: %s\n", arg);
-                argp_usage(state);
+	if (STREQ(arg, "disabled")) {
+		options.bsm_arg = RTC_BSM_DISABLED;
+	} else if (STREQ(arg, "direct")) {
+		options.bsm_arg = RTC_BSM_DIRECT;
+	} else if (STREQ(arg, "level")) {
+		options.bsm_arg = RTC_BSM_LEVEL;
+	} else if (STREQ(arg, "standby")) {
+		options.bsm_arg = RTC_BSM_STANDBY;
+	} else {
+		log_fail("Unknown BSM value: %s\n", arg);
+		argp_usage(state);
 	}
 }
 
@@ -107,7 +121,10 @@ parse_opt(int key, char *arg, struct argp_state *state)
 	case 'b':
 		options.bsm = true;
 		if (arg)
-			decode_int(arg, state, &options.bsm_arg);
+			decode_bsm(arg, state);
+		break;
+	case 'c':
+		options.clear = true;
 		break;
 	case 'd':
 		options.rtc_path = arg;
@@ -122,6 +139,9 @@ parse_opt(int key, char *arg, struct argp_state *state)
 		break;
 	case 't':
 		options.test = true;
+		break;
+	case 'v':
+		options.vl_backup = true;
 		break;
 	default:
 		return ARGP_ERR_UNKNOWN;

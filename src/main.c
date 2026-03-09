@@ -70,11 +70,67 @@ static int rtc_param_set_bsm(int fd, int value)
 	par.param = RTC_PARAM_BACKUP_SWITCH_MODE;
 	par.uvalue = value;
 
-	printf("Set backup switch mode to: $%02X\n", value);
-
 	ret = ioctl(fd, RTC_PARAM_SET, &par);
 	if (ret < 0) {
 		perror("set RTC_PARAM_BACKUP_SWITCH_MODE");
+		return ret;
+	}
+
+	return 0;
+}
+
+static int rtc_param_get_vl_backup(int fd)
+{
+	const char *prefix = "Backup voltage:";
+	unsigned long tmp;
+	int voltage_good;
+	int ret;
+
+	ret = ioctl(fd, RTC_VL_READ, &tmp);
+	if (ret < 0) {
+		perror("get RTC_VL_READ");
+		return ret;
+	}
+
+	voltage_good = true;
+
+	if (tmp & RTC_VL_DATA_INVALID) {
+		printf("%s too low, RTC data is invalid\n", prefix);
+		voltage_good = false;
+	}
+
+	if (tmp & RTC_VL_BACKUP_LOW) {
+		printf("%s low, check/replace RTC battery\n", prefix);
+		voltage_good = false;
+	}
+
+	if (tmp & RTC_VL_BACKUP_EMPTY) {
+		printf("%s empty or not present\n", prefix);
+		voltage_good = false;
+	}
+
+	if (tmp & RTC_VL_ACCURACY_LOW) {
+		printf("%s low, RTC accuracy is reduced\n", prefix);
+		voltage_good = false;
+	}
+
+	if (voltage_good)
+		printf("%s good\n", prefix);
+
+	if (tmp & RTC_VL_BACKUP_SWITCH)
+		printf("%s switchover event detected\n", prefix);
+
+	return 0;
+}
+
+static int rtc_param_clear_vl_backup(int fd)
+{
+	struct rtc_param par;
+	int ret;
+
+	ret = ioctl(fd, RTC_VL_CLR, &par);
+	if (ret < 0) {
+		perror("get RTC_VL_CLR");
 		return ret;
 	}
 
@@ -364,6 +420,18 @@ main(int argc, char **argv)
 			if (rc < 0)
 				exit(rc);
 		}
+	}
+
+	if (options.vl_backup) {
+		rc = rtc_param_get_vl_backup(fd);
+		if (rc < 0)
+			exit(rc);
+	}
+
+	if (options.clear) {
+		rc = rtc_param_clear_vl_backup(fd);
+		if (rc < 0)
+			exit(rc);
 	}
 
 	if (options.test) {

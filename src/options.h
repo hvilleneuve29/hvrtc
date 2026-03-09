@@ -19,6 +19,8 @@ struct options_t {
 	char *rtc_path;
 	int bsm;
 	int bsm_arg;
+	int vl_backup;
+	int clear;
 	int test;
 };
 
