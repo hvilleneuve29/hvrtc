@@ -19,6 +19,7 @@ struct options_t {
 	char *rtc_path;
 	int bsm;
 	int bsm_arg;
+	int test;
 };
 
 int parse_command_line_options(int argc, char *argv[]);

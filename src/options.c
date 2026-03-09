@@ -46,6 +46,7 @@ static const char args_doc[] = "";
 static struct argp_option argp_options[] = {
 	{"bsm",   'b', "value", OPTION_ARG_OPTIONAL, "Get/Set  Backup Switch Mode (BSM)", 0},
 	{"dev",   'd', "path", 0, "RTC device path (optional)", 0},
+	{"test",  't', 0,         0, "Test RTC", 0},
 	{ 0 }
 };
 
@@ -103,6 +104,9 @@ parse_opt(int key, char *arg, struct argp_state *state)
 	case ARGP_KEY_ARG:
 		/* We do not support any arguments after the options. */
 		argp_usage(state);
+		break;
+	case 't':
+		options.test = true;
 		break;
 	default:
 		return ARGP_ERR_UNKNOWN;
