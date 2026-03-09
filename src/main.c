@@ -137,6 +137,24 @@ static int rtc_param_clear_vl_backup(int fd)
 	return 0;
 }
 
+/* Read the RTC time/date */
+static int rtc_get_time(int fd, struct rtc_time *rtc_tm)
+{
+	int rc;
+
+	rc = ioctl(fd, RTC_RD_TIME, rtc_tm);
+	if (rc == -1) {
+		perror("RTC_RD_TIME ioctl");
+		return -errno;
+	}
+
+	printf("Current RTC date/time: %04d-%02d-%02d %02d:%02d:%02d\n",
+	       rtc_tm->tm_year + 1900, rtc_tm->tm_mon + 1, rtc_tm->tm_mday,
+	       rtc_tm->tm_hour, rtc_tm->tm_min, rtc_tm->tm_sec);
+
+	return 0;
+}
+
 static int rtc_test_uie(int fd)
 {
 	unsigned long data;
@@ -220,6 +238,10 @@ static int rtc_test_read(int fd)
 	struct rtc_time rtc_tm;
 	unsigned long data;
 	int rc;
+
+	rc = rtc_get_time(fd, &rtc_tm);
+	if (rc < 0)
+		return rc;
 
 	/* Read the RTC time/date */
 	rc = ioctl(fd, RTC_RD_TIME, &rtc_tm);
@@ -430,6 +452,14 @@ main(int argc, char **argv)
 
 	if (options.clear) {
 		rc = rtc_param_clear_vl_backup(fd);
+		if (rc < 0)
+			exit(rc);
+	}
+
+	if (options.time) {
+		struct rtc_time rtc_tm;
+
+		rc = rtc_get_time(fd, &rtc_tm);
 		if (rc < 0)
 			exit(rc);
 	}

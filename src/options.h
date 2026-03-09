@@ -22,6 +22,7 @@ struct options_t {
 	int vl_backup;
 	int clear;
 	int test;
+	int time;
 };
 
 int parse_command_line_options(int argc, char *argv[]);

@@ -61,7 +61,8 @@ static struct argp_option argp_options[] = {
 	{0,       0,   0,         0,                   ARGP_BSM_STR, 0},
 	{"clear", 'c', 0,         0, "Clear \"voltage low\" event", 0},
 	{"dev",   'd', "path",    0, "RTC device path (optional)", 0},
-	{"test",  't', 0,         0, "Test RTC", 0},
+	{"test",  'x', 0,         0, "Test RTC", 0},
+	{"time",  't', 0,         0, "Get RTC time", 0},
 	{"voltage-level", 'v', 0, 0, "Get battery backup voltage level", 0},
 	/*
 	 * Add -h manually; OPTION_HIDDEN prevents it from appearing twice in --help.
@@ -138,6 +139,9 @@ parse_opt(int key, char *arg, struct argp_state *state)
 		argp_usage(state);
 		break;
 	case 't':
+		options.time = true;
+		break;
+	case 'x':
 		options.test = true;
 		break;
 	case 'v':
