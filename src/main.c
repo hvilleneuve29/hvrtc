@@ -26,6 +26,53 @@
 
 extern struct options_t options;
 
+static int rtc_param_get_batlow(int fd)
+{
+	const char *mode;
+	struct rtc_param par;
+	int ret;
+
+	par.param = RTC_PARAM_BATTERY_LOW_DETECT;
+	ret = ioctl(fd, RTC_PARAM_GET, &par);
+	if (ret < 0) {
+		perror("get RTC_PARAM_BATTERY_LOW_DETECT");
+		return ret;
+	}
+
+	switch (par.uvalue) {
+	case RTC_BATTERY_LOW_DETECT_DISABLED:
+		mode = "disabled";
+		break;
+	case RTC_BATTERY_LOW_DETECT_ENABLED:
+		mode = "enabled";
+		break;
+	default:
+		mode = "unknown";
+		break;
+	};
+
+	printf("Battery low detection: %s\n", mode);
+
+	return 0;
+}
+
+static int rtc_param_set_batlow(int fd, int value)
+{
+	struct rtc_param par;
+	int ret;
+
+	par.param = RTC_PARAM_BATTERY_LOW_DETECT;
+	par.uvalue = value;
+
+	ret = ioctl(fd, RTC_PARAM_SET, &par);
+	if (ret < 0) {
+		perror("get RTC_PARAM_BATTERY_LOW_DETECT");
+		return ret;
+	}
+
+	return 0;
+}
+
 static int rtc_param_get_bsm(int fd)
 {
 	const char *mode;
@@ -439,6 +486,18 @@ main(int argc, char **argv)
 				exit(rc);
 		} else {
 			rc = rtc_param_get_bsm(fd);
+			if (rc < 0)
+				exit(rc);
+		}
+	}
+
+	if (options.batlow) {
+		if (options.batlow_arg >= 0) {
+			rc = rtc_param_set_batlow(fd, options.batlow_arg);
+			if (rc < 0)
+				exit(rc);
+		} else {
+			rc = rtc_param_get_batlow(fd);
 			if (rc < 0)
 				exit(rc);
 		}
